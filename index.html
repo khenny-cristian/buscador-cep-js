@@ -1,0 +1,101 @@
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de CEP</title>
+    <style>
+        /* Estilo moderno - Mar */
+        body {
+            background: linear-gradient(135deg, #0b2545 0%, #134074 100%);
+            color: #1e293b;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background-color: #f8fafc;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(11, 37, 69, 0.4);
+            width: 400px;
+            border: 2px solid #8da9c4;
+        }
+        h2 {
+            color: #134074;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        input{
+            width: 100%;
+            padding: 13px 16px;
+            margin: 8px 0;
+            border-radius:12px;
+            border:  1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: #0284c7;
+        }
+        .msg-erro{
+            color:#dc2626;
+            font-size: 0.85em;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Buscador de CEP</h2>
+        <input type="text" id="cep" placeholder="Digite o CEP (ex: 01001000)" maxlength="8">
+        <p id="erro" class="msg-erro">CEP não encontrado ou inválido!</p>
+
+        <input type="text" id="logradouro" placeholder="Logradouro" readonly>
+        <input type="text" id="bairro" placeholder="Bairro" readonly>
+        <input type="text" id="cidade" placeholder="Cidade" readonly>
+        <input type="text" id="uf" placeholder="UF" readonly>
+    </div>
+
+    <script>
+        const campoCep = document.querySelector('#cep');
+        campoCep.addEventListener('blur',async () => {
+            const valorCep = campoCep.value.replace(/\D/g, '')
+            const msgErro = document.querySelector('#erro')
+            //alert(valorCep)
+            if(valorCep.length !== 8){
+                campoCep.value = ''
+                msgErro.style.display='block'
+                limparcampos()
+                return
+            } 
+            try{
+                const url = `https://viacep.com.br/ws/${valorCep}/json/`
+                const resposta = await fetch(url)
+                const dados = await resposta.json()
+
+                if(dados.erro){
+                    throw new Error()
+                }
+                msgErro.style.display='none'
+                document.querySelector('#logradouro').value = dados.logradouro
+                document.querySelector('#bairro').value = dados.bairro
+                document.querySelector('#cidade').value = dados.localidade
+                document.querySelector('#uf').value = dados.uf
+            }catch(e){
+                    msgErro.style.display='block'
+                    campoCep.value = ''
+                    limparcampos()
+            }
+        })
+
+        function limparcampos (){
+            document.querySelectorAll('input:not(#cep)').forEach(input => input.value = '')
+            
+        }
+    </script>
+</body>
+</html>
